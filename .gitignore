@@ -1,0 +1,34 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python cache & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+
+# Database & runtime data
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Downloaded / cached ML weights
+models/
+*.pt
+*.onnx
+*.task
+*.caffemodel
+*.prototxt
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.env

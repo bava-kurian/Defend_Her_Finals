@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "defendher"
+version = "2.0.0"
+description = "AI-powered women's safety surveillance, SOS gesture recognition, and emergency response platform."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = [
+    "flask>=3.1.0",
+    "opencv-python>=4.10.0",
+    "ultralytics>=8.3.0",
+    "mediapipe>=0.10.20",
+    "torch>=2.2.0",
+    "transformers>=4.45.0",
+    "huggingface-hub>=0.26.0",
+    "pillow>=10.0.0",
+    "numpy>=1.26.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
