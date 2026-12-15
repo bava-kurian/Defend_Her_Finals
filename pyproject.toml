@@ -13,6 +13,7 @@ dependencies = [
     "flask>=3.1.0",
     "opencv-python>=4.10.0",
     "ultralytics>=8.3.0",
+    "lap>=0.5.12",
     "mediapipe>=0.10.20",
     "torch>=2.2.0",
     "transformers>=4.45.0",
