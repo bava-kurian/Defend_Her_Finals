@@ -31,12 +31,13 @@
           <span class="dh-pill dh-pill-rose d-none d-sm-inline-flex">AI Shield</span>
         </a>
 
-        <nav class="dh-nav-links" aria-label="Primary">
+        <nav class="dh-nav-links align-items-center" aria-label="Primary">
           <a href="/" class="dh-nav-link {% if active_page == 'monitor' %}active{% endif %}">Live Monitor</a>
           <a href="/sos_dashboard" class="dh-nav-link {% if active_page == 'dashboard' %}active{% endif %}">SOS Dashboard</a>
           <a href="/mobile_view" class="dh-nav-link {% if active_page == 'mobile' %}active{% endif %}">Mobile App</a>
           <a href="/emergency_contacts" class="dh-nav-link {% if active_page == 'contacts' %}active{% endif %}">Contacts</a>
           <a href="/hotspots" class="dh-nav-link {% if active_page == 'hotspots' %}active{% endif %}">Hotspots</a>
+          <button type="button" id="open-guide-btn" class="dh-btn dh-btn-sm ms-1">How It Works</button>
         </nav>
       </div>
     </header>
@@ -44,6 +45,87 @@
     <main class="container-xl py-4">
       {% block content %}{% endblock %}
     </main>
+
+    <!-- Interactive System Guide Modal -->
+    <div id="guide-modal" class="dh-modal-backdrop d-none" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+      <div class="dh-modal">
+        <div class="dh-card-header">
+          <div>
+            <h2 id="guide-title" class="dh-card-title">How DefendHer AI Works</h2>
+            <div class="text-secondary small">Interactive overview of models, gestures, and safety triggers</div>
+          </div>
+          <button type="button" id="close-guide-btn" class="dh-btn dh-btn-sm">Close</button>
+        </div>
+        <div class="dh-card-body">
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            <button type="button" class="dh-filter-pill active" data-guide-tab="pipeline">AI Pipeline</button>
+            <button type="button" class="dh-filter-pill" data-guide-tab="gesture">Signal for Help</button>
+            <button type="button" class="dh-filter-pill" data-guide-tab="rules">Alert Rules</button>
+          </div>
+
+          <div data-guide-panel="pipeline">
+            <div class="row g-2">
+              <div class="col-md-6">
+                <div class="dh-stat h-100">
+                  <div class="dh-stat-label">1. Tracking &amp; Threats</div>
+                  <strong>YOLO11 + ByteTrack</strong>
+                  <p class="text-secondary small mb-0 mt-1">Assigns persistent track IDs to people and flags weapons (knife, scissors, bat).</p>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="dh-stat h-100">
+                  <div class="dh-stat-label">2. Face Localization</div>
+                  <strong>OpenCV YuNet</strong>
+                  <p class="text-secondary small mb-0 mt-1">Detects faces in upper-body regions so gender inference never runs on noisy torso crops.</p>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="dh-stat h-100">
+                  <div class="dh-stat-label">3. Gender + Smoothing</div>
+                  <strong>ViT + Track EMA</strong>
+                  <p class="text-secondary small mb-0 mt-1">Classifies padded face crops and smooths confidence per track ID across frames.</p>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="dh-stat h-100">
+                  <div class="dh-stat-label">4. Gesture Recognition</div>
+                  <strong>MediaPipe HandLandmarker</strong>
+                  <p class="text-secondary small mb-0 mt-1">Monitors up to 4 hands simultaneously with rotation- and handedness-invariant geometry.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div data-guide-panel="gesture" class="d-none">
+            <div class="dh-stat">
+              <div class="dh-stat-label">International Signal for Help</div>
+              <ol class="small text-secondary mb-0 ps-3 mt-2 d-flex flex-column gap-2">
+                <li><strong class="text-light">Open palm</strong> facing the camera so hand landmarks are visible.</li>
+                <li><strong class="text-light">Tuck thumb</strong> inward across the center of the palm.</li>
+                <li><strong class="text-light">Close all four fingers</strong> over the tucked thumb and hold briefly for confirmation.</li>
+              </ol>
+            </div>
+          </div>
+
+          <div data-guide-panel="rules" class="d-none">
+            <div class="d-flex flex-column gap-2">
+              <div class="dh-stat">
+                <span class="dh-pill dh-pill-danger mb-1">SOS Gesture</span>
+                <div class="small text-secondary">Confirmed after 3 detections within a 5-frame window, with 15s cooldown deduplication.</div>
+              </div>
+              <div class="dh-stat">
+                <span class="dh-pill dh-pill-warn mb-1">Lone Woman Risk</span>
+                <div class="small text-secondary">Triggered when 1 woman is tracked alongside 2+ men continuously for 5+ seconds.</div>
+              </div>
+              <div class="dh-stat">
+                <span class="dh-pill dh-pill-danger mb-1">Armed Threat</span>
+                <div class="small text-secondary">Triggered when a knife, scissors, or bat is confirmed across consecutive frames.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <div id="dh-toast" class="dh-toast" role="status" aria-live="polite"></div>
 
@@ -62,6 +144,30 @@
         clearTimeout(window.__toastTimer);
         window.__toastTimer = setTimeout(() => el.classList.remove("show"), 3600);
       };
+
+      (function () {
+        const modal = document.getElementById("guide-modal");
+        const openBtn = document.getElementById("open-guide-btn");
+        const closeBtn = document.getElementById("close-guide-btn");
+        if (!modal || !openBtn || !closeBtn) return;
+
+        openBtn.addEventListener("click", () => modal.classList.remove("d-none"));
+        closeBtn.addEventListener("click", () => modal.classList.add("d-none"));
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) modal.classList.add("d-none");
+        });
+
+        modal.querySelectorAll("[data-guide-tab]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const target = btn.dataset.guideTab;
+            modal.querySelectorAll("[data-guide-tab]").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            modal.querySelectorAll("[data-guide-panel]").forEach((p) => {
+              p.classList.toggle("d-none", p.dataset.guidePanel !== target);
+            });
+          });
+        });
+      })();
     </script>
     {% block scripts %}{% endblock %}
   </body>
